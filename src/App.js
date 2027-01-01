@@ -14,6 +14,7 @@ import AdminUserStats from './AdminUserStats';
 import AdminShiftConfig from './AdminShiftConfig';
 import AdminBookingRequests from './AdminBookingRequests';
 import MyShifts from './MyShifts';
+import SalesDashboard from './SalesDashboard';
 
 
 
@@ -132,6 +133,9 @@ const AppContent = () => {
           <h2>Shift Configuration</h2>
           <AdminShiftConfig darkMode={darkMode} />
         </div>
+      )}
+      {isAdmin && page === 'sales' && (
+        <SalesDashboard darkMode={darkMode} isAdmin={isAdmin} />
       )}
     </div>
   );

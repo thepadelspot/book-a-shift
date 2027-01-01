@@ -15,6 +15,7 @@ const Navbar = ({ onNavigate, currentPage, darkMode, isAdmin }) => {
       <button key="closed" onClick={() => onNavigate('closed')} className={`navbar-btn${darkMode ? ' dark-mode' : ''} ${currentPage === 'closed' ? 'active' : ''}`}>Closed Days</button>,
       <button key="adminstats" onClick={() => onNavigate('adminstats')} className={`navbar-btn${darkMode ? ' dark-mode' : ''} ${currentPage === 'adminstats' ? 'active' : ''}`}>User Stats</button>,
       <button key="shiftconfig" onClick={() => onNavigate('shiftconfig')} className={`navbar-btn${darkMode ? ' dark-mode' : ''} ${currentPage === 'shiftconfig' ? 'active' : ''}`}>Shift Config</button>,
+      <button key="sales" onClick={() => onNavigate('sales')} className={`navbar-btn${darkMode ? ' dark-mode' : ''} ${currentPage === 'sales' ? 'active' : ''}`}>Sales</button>,
     ] : []),
     <button key="logout" onClick={logout} className={`navbar-btn${darkMode ? ' dark-mode' : ''}`}>Logout</button>
   ];
