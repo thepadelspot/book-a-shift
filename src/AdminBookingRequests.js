@@ -287,7 +287,7 @@ export default function AdminBookingRequests({ darkMode }) {
   const [hideAdmins, setHideAdmins] = useState(true);
   const [hideFiredStaff, setHideFiredStaff] = useState(true);
   const ADMIN_FIRST_NAMES = ['adnan', 'haroon', 'emadul', 'taha', 'azeem'];
-  const FIRED_STAFF_FIRST_NAMES = ['imaan', 'aminur'];
+  const FIRED_STAFF_FIRST_NAMES = ['imaan', 'aminur', 'miya'];
 
   const loadData = useCallback(async () => {
     setLoading(true);

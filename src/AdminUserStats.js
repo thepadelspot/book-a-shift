@@ -46,7 +46,7 @@ export default function AdminUserStats({ year, month, darkMode, isAdmin }) {
   const [hideAdmins, setHideAdmins] = useState(true);
   const [hideFiredStaff, setHideFiredStaff] = useState(true);
   const ADMIN_FIRST_NAMES = ['adnan', 'haroon', 'emadul', 'taha', 'azeem'];
-  const FIRED_STAFF_FIRST_NAMES = ['imaan', 'aminur'];
+  const FIRED_STAFF_FIRST_NAMES = ['imaan', 'aminur', 'miya'];
 
   // Fetch users and bookings for stats
   useEffect(() => {
