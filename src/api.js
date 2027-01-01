@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { findBackToBackShiftIds } from './utils/shiftChain';
 
 // Fetch all upcoming shifts for a user
 export async function fetchUserShifts(user_id) {
@@ -166,13 +167,17 @@ export async function handleCheckIn(booking_id, checkInTime, latitude, longitude
 
     if (fetchError || !booking) throw fetchError;
 
-    // Find all consecutive shifts for this user on this date
-    const { data: userShiftsOnDate, error: shiftsError } = await supabase
+    // The user's booked shifts on this date and the next (an overnight shift can run into it)
+    const [bYear, bMonth, bDay] = booking.date.split('-').map(Number);
+    const nextDate = new Date(Date.UTC(bYear, bMonth - 1, bDay + 1)).toISOString().slice(0, 10);
+    const { data: userShifts, error: shiftsError } = await supabase
       .from('bookings')
-      .select('id, start_time, end_time')
-      .eq('date', booking.date)
+      .select('id, date, start_time, end_time')
+      .gte('date', booking.date)
+      .lte('date', nextDate)
       .eq('user_id', booking.user_id)
       .eq('status', 'booked')
+      .order('date', { ascending: true })
       .order('start_time', { ascending: true });
 
     if (shiftsError) throw shiftsError;
@@ -194,24 +199,8 @@ export async function handleCheckIn(booking_id, checkInTime, latitude, longitude
     const now = new Date();
     const checkedInTime = now.toISOString();
 
-    // Find all consecutive shifts starting from this one
-    const consecutiveShifts = [booking.id];
-    for (let i = 0; i < userShiftsOnDate.length; i++) {
-      if (userShiftsOnDate[i].id === booking.id) {
-        // Find all shifts that follow consecutively
-        for (let j = i + 1; j < userShiftsOnDate.length; j++) {
-          const currentShift = userShiftsOnDate[j - 1];
-          const nextShift = userShiftsOnDate[j];
-          // Check if shifts are back-to-back (next shift starts when current ends)
-          if (timeToMinutes(nextShift.start_time) === timeToMinutes(currentShift.end_time)) {
-            consecutiveShifts.push(nextShift.id);
-          } else {
-            break;
-          }
-        }
-        break;
-      }
-    }
+    // This shift plus every back-to-back shift after it (these are checked in too)
+    const consecutiveShifts = findBackToBackShiftIds(booking, userShifts);
 
     let newStartTime = booking.start_time;
     let updatesToMake = consecutiveShifts.map(shiftId => ({
@@ -223,42 +212,12 @@ export async function handleCheckIn(booking_id, checkInTime, latitude, longitude
       }
     }));
 
-    // Only adjust start time if checked in LATE (after scheduled start)
+    // Only adjust start time if checked in LATE (after scheduled start).
+    // Only this user's own back-to-back shifts are touched (see consecutiveShifts above);
+    // other people's shifts are never changed by a check-in.
     if (checkInMinutes > scheduledStartMinutes) {
       newStartTime = checkInTime;
       updatesToMake[0].updates.start_time = checkInTime;
-
-      // Find the shift that ends right when this shift starts (the immediately preceding shift)
-      const { data: allShifts, error: allError } = await supabase
-        .from('bookings')
-        .select('id, start_time, end_time')
-        .eq('date', booking.date)
-        .eq('status', 'booked')
-        .neq('id', booking_id);
-
-      if (!allError && allShifts && allShifts.length > 0) {
-        // Find the shift that ends closest to (but not after) this shift's scheduled start time
-        const precedingShift = allShifts.reduce((best, shift) => {
-          const shiftEndMinutes = timeToMinutes(shift.end_time);
-          const scheduledStart = timeToMinutes(booking.start_time);
-
-          // Only consider shifts that end at or before this shift's scheduled start
-          if (shiftEndMinutes <= scheduledStart) {
-            if (!best || shiftEndMinutes > timeToMinutes(best.end_time)) {
-              return shift;
-            }
-          }
-          return best;
-        }, null);
-
-        if (precedingShift) {
-          // Update the preceding shift's end time to match this person's check-in time
-          updatesToMake.push({
-            id: precedingShift.id,
-            updates: { end_time: checkInTime }
-          });
-        }
-      }
     }
 
     // Apply all updates

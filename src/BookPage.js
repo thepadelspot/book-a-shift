@@ -104,7 +104,7 @@ const BookPage = ({ user, darkMode }) => {
       bookingsData.forEach(b => {
         const dateKey = b.date;
         const hour = startTimeToDecimal(b.start_time);
-        const entry = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), start_time: b.start_time, end_time: b.end_time };
+        const entry = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), start_time: b.start_time, end_time: b.end_time, checked_in_at: b.checked_in_at };
         if (b.status === 'booked') {
           if (!bookingsMap[dateKey]) bookingsMap[dateKey] = {};
           bookingsMap[dateKey][hour] = entry;
@@ -188,7 +188,7 @@ const BookPage = ({ user, darkMode }) => {
     bookingsData.forEach(b => {
       const dKey = b.date;
       const h = startTimeToDecimal(b.start_time);
-      const entry = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), start_time: b.start_time, end_time: b.end_time };
+      const entry = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), start_time: b.start_time, end_time: b.end_time, checked_in_at: b.checked_in_at };
       if (b.status === 'booked') {
         if (!bookingsMap[dKey]) bookingsMap[dKey] = {};
         bookingsMap[dKey][h] = entry;
@@ -276,7 +276,7 @@ const BookPage = ({ user, darkMode }) => {
         const dKey = b.date;
         const h = parseInt(b.start_time.split(':')[0], 10);
         if (!bookingsMap[dKey]) bookingsMap[dKey] = {};
-        bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time) };
+        bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), checked_in_at: b.checked_in_at };
       });
       setBookings(bookingsMap);
       if (userStatsRef.current && userStatsRef.current.refresh) userStatsRef.current.refresh();
@@ -478,7 +478,7 @@ const BookPage = ({ user, darkMode }) => {
         const dKey = b.date;
         const h = parseInt(b.start_time.split(':')[0], 10);
         if (!bookingsMap[dKey]) bookingsMap[dKey] = {};
-        bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time) };
+        bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), checked_in_at: b.checked_in_at };
       });
       setBookings(bookingsMap);
     } catch (e) {
@@ -651,7 +651,7 @@ const BookPage = ({ user, darkMode }) => {
                   const dKey = b.date;
                   const h = parseInt(b.start_time.split(':')[0], 10);
                   if (!bookingsMap[dKey]) bookingsMap[dKey] = {};
-                  bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time) };
+                  bookingsMap[dKey][h] = { bookingId: b.id, userId: b.user_id, duration: bookingDuration(b.start_time, b.end_time), checked_in_at: b.checked_in_at };
                 });
                 setBookings(bookingsMap);
                 if (userStatsRef.current && userStatsRef.current.refresh) userStatsRef.current.refresh();
