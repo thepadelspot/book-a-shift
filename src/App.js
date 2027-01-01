@@ -57,7 +57,7 @@ const AppContent = () => {
         });
     });
     return () => { isMounted = false; };
-  }, [user]);
+  }, [user?.id]);
 
   // Show password reset page if hash in URL
   if (window.location.hash.startsWith('#/reset')) {

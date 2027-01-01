@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import AuthContext from './AuthContext';
 import { supabase } from './supabaseClient';
 
@@ -8,14 +8,24 @@ import { supabase } from './supabaseClient';
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Id of the user we have already loaded. Supabase re-emits auth events when the tab
+  // regains focus (token refresh etc.); those must not replace `user`, or the whole app
+  // re-renders behind a loading screen and pages lose their state.
+  const loadedUserId = useRef(null);
 
   useEffect(() => {
     async function fetchAndSetUser(sessionUser) {
       if (!sessionUser) {
+        loadedUserId.current = null;
         setUser(null);
         setLoading(false);
         return;
       }
+      if (loadedUserId.current === sessionUser.id) {
+        // Already loaded (or loading) for this user; the first call sets loading to false.
+        return;
+      }
+      loadedUserId.current = sessionUser.id;
       // Upsert user info
       await supabase.from('users').upsert([
         { id: sessionUser.id, email: sessionUser.email }
@@ -48,6 +58,7 @@ const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     await supabase.auth.signOut();
+    loadedUserId.current = null;
     setUser(null);
   };
 
