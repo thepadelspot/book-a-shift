@@ -3,6 +3,17 @@ import autoTable from 'jspdf-autotable';
 import { MONTHS, formatDateShort, getDayOfWeek, formatTimeRange, getCurrentDateFormatted } from './dateUtils';
 import logoImg from '../assets/landscape.png';
 
+// Moment a shift finishes. Overnight shifts end on the following day, so the end is
+// the start plus the shift's duration rather than the start date combined with end_time.
+function shiftEndMoment(b) {
+  const [sh, sm] = b.start_time.split(':').map(Number);
+  const [eh, em] = b.end_time.split(':').map(Number);
+  const s = sh + sm / 60;
+  const e = eh + em / 60;
+  const hours = e > s ? e - s : 24 - s + e;
+  return new Date(new Date(`${b.date}T${b.start_time}`).getTime() + hours * 60 * 60 * 1000);
+}
+
 /**
  * Generate a PDF export of all users' shift data for a specific month
  * @param {Array} users - Array of user objects with id, email, firstName, lastName
@@ -37,7 +48,7 @@ export function generateMonthlyPayePDF(users, bookings, month, year) {
     });
 
     // Only worked (past) shifts
-    const workedShifts = userBookings.filter(b => new Date(`${b.date}T${b.end_time}`) <= now);
+    const workedShifts = userBookings.filter(b => shiftEndMoment(b) <= now);
 
     // Calculate summary stats (in hours)
     const timeToHours = (t) => { const [h, m] = t.split(':').map(Number); return h + m / 60; };
@@ -157,8 +168,8 @@ export function generateMonthlyFullPDF(users, bookings, month, year) {
     const timeToHours = (t) => { const [h, m] = t.split(':').map(Number); return h + m / 60; };
     const shiftHours = (b) => { const s = timeToHours(b.start_time); const e = timeToHours(b.end_time); return e > s ? e - s : 24 - s + e; };
 
-    const workedShifts = userBookings.filter(b => new Date(`${b.date}T${b.end_time}`) <= now);
-    const upcomingShifts = userBookings.filter(b => new Date(`${b.date}T${b.end_time}`) > now);
+    const workedShifts = userBookings.filter(b => shiftEndMoment(b) <= now);
+    const upcomingShifts = userBookings.filter(b => shiftEndMoment(b) > now);
 
     const totalHoursWorked = workedShifts.reduce((sum, b) => sum + shiftHours(b), 0);
     const totalHoursBooked = upcomingShifts.reduce((sum, b) => sum + shiftHours(b), 0);

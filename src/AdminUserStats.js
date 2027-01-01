@@ -80,7 +80,11 @@ export default function AdminUserStats({ year, month, darkMode, isAdmin }) {
           const e = eh + em / 60;
           const hours = e > s ? e - s : 24 - s + e;
           if (b.status === 'booked') {
-            const shiftEnd = new Date(`${b.date}T${b.end_time}`);
+            // A shift belongs to the month of its start date. Overnight shifts end on the
+            // following day, so derive the real end moment from the start plus duration
+            // rather than combining the start date with end_time.
+            const shiftStart = new Date(`${b.date}T${b.start_time}`);
+            const shiftEnd = new Date(shiftStart.getTime() + hours * 60 * 60 * 1000);
             if (shiftEnd <= now) {
               statsMap[b.user_id].hoursWorked += hours;
             } else {

@@ -34,7 +34,8 @@ const UserStats = forwardRef(({ userId }, ref) => {
       if (b.status === 'booked') {
         const start = parseInt(b.start_time.split(':')[0], 10);
         const end = parseInt(b.end_time.split(':')[0], 10);
-        hours += end - start;
+        // Overnight shifts (e.g. 23:00–03:00) end after midnight
+        hours += end > start ? end - start : 24 - start + end;
       } else if (b.status === 'canceled' && !b.canceled_by_admin) {
         cancellations++;
       }
